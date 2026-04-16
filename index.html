@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cultural system ByAle</title>
+
+<style>
+    body{
+        margin:0;
+        font-family: Arial;
+        background: linear-gradient(135deg, #5f2c82, #8a4fff);
+        color:white;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+    }
+
+    h2{
+        margin-top:20px;
+    }
+
+    .container{
+        width:90%;
+        max-width:900px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+    }
+
+    .images{
+        display:flex;
+        gap:20px;
+        margin:20px 0;
+    }
+
+    .images img{
+        width:200px;
+        height:200px;
+        object-fit:cover;
+        border-radius:15px;
+        box-shadow:0 0 15px rgba(0,0,0,0.3);
+    }
+
+    .box{
+        background:white;
+        color:black;
+        padding:15px;
+        margin:15px;
+        border-radius:15px;
+        width:100%;
+        box-shadow:0 0 10px rgba(0,0,0,0.2);
+    }
+
+    input,button,select{
+        margin:5px;
+        padding:8px;
+        border-radius:8px;
+        border:none;
+    }
+
+    button{
+        background:#6a0dad;
+        color:white;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#4b0082;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>cultural reservation system</h1>
+
+
+    
+
+    <div class="images">
+        <img src="img/printhelloworld.png">
+        <img src="img/images.jpg">
+    </div>
+
+    <h2>register cultural space</h2>
+    <div class="box">
+        <input id="space_name" placeholder="name">
+        <input id="capacity" type="number" placeholder="capacity">
+
+        <!-- Lo coloque en botones por que siento que si no seria muy confuso -->
+        <select id="status">
+            <option value="good">good</option>
+            <option value="regular">regular</option>
+            <option value="bad">bad</option>
+        </select>
+
+        <select id="dependency">
+            <option value="min_culture">min_culture</option>
+            <option value="gov">gov</option>
+            <option value="private">private</option>
+        </select>
+
+        <button onclick="createSpace()">save</button>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h2>make reservation</h2>
+    <div class="box">
+        <input id="space_id" type="number" placeholder="space id">
+        <input id="org" placeholder="organization">
+        <input id="req_cap" type="number" placeholder="capacity">
+        <input id="start" type="datetime-local">
+        <input id="end" type="datetime-local">
+        <button onclick="createReservation()">reserve</button>
+    </div>
+
+    <h2>check reservation</h2>
+    <div class="box">
+        <input id="res_id" type="number" placeholder="reservation id">
+        <button onclick="checkStatus()">check</button>
+        <p id="result"></p>
+    </div>
+
+</div>
+
+<script>
+
+function createSpace(){
+    fetch("http://localhost:5000/create_space",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json"},
+        body:JSON.stringify({
+            space_name:document.getElementById("space_name").value,
+            max_capacity:document.getElementById("capacity").value,
+            conservation_status:document.getElementById("status").value,
+            admin_dependency:document.getElementById("dependency").value
+        })
+    })
+    .then(res=>res.text())
+    .then(data=>alert(data))
+}
+
+function createReservation(){
+    fetch("http://localhost:5000/create_reservation",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json"},
+        body:JSON.stringify({
+            space_id:document.getElementById("space_id").value,
+            organization_name:document.getElementById("org").value,
+            requested_capacity:document.getElementById("req_cap").value,
+            start_datetime:document.getElementById("start").value,
+            end_datetime:document.getElementById("end").value
+        })
+    })
+    .then(res=>res.text())
+    .then(data=>alert(data))
+}
+
+function checkStatus(){
+    let id = document.getElementById("res_id").value;
+
+    fetch("http://localhost:5000/get_status/"+id)
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("result").innerText = data.status;
+    })
+}
+
+</script>
+
+</body>
+</html>
+
